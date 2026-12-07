@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { Chess, Square, PieceSymbol, Color } from "chess.js";
+import { MdMic, MdStop, MdVolumeOff, MdVolumeUp } from "react-icons/md";
 import RedoxChessEngine from "../utils/redoxchessEngine";
 import "./Play.css";
 import { config } from "../config";
@@ -40,8 +41,17 @@ interface SpeechRecognitionResultItem {
   transcript: string;
 }
 
+interface SpeechRecognitionResult {
+  isFinal: boolean;
+  [index: number]: SpeechRecognitionResultItem;
+}
+
 interface SpeechRecognitionEventLike {
-  results: ArrayLike<ArrayLike<SpeechRecognitionResultItem>>;
+  results: ArrayLike<SpeechRecognitionResult>;
+}
+
+interface SpeechRecognitionErrorEventLike {
+  error: string;
 }
 
 interface SpeechRecognitionInstance {
@@ -49,7 +59,7 @@ interface SpeechRecognitionInstance {
   interimResults: boolean;
   maxAlternatives: number;
   onresult: ((event: SpeechRecognitionEventLike) => void) | null;
-  onerror: (() => void) | null;
+  onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
   onend: (() => void) | null;
   start: () => void;
   stop: () => void;
@@ -110,7 +120,9 @@ const Play = () => {
   const [chatInput, setChatInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
   const [autoSpeak, setAutoSpeak] = useState(false);
+  const [voiceStatus, setVoiceStatus] = useState<string | null>(null);
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const speechSupported =
     typeof window !== "undefined" && Boolean(getSpeechRecognitionCtor());
@@ -268,12 +280,23 @@ const Play = () => {
     (text: string) => {
       if (!ttsSupported || !autoSpeak) return;
       window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
+      const cleanText = text.replace(/[\u{1F300}-\u{1FAFF}]/gu, "").trim();
+      const utterance = new SpeechSynthesisUtterance(cleanText || text);
       utterance.rate = 1.05;
+      utterance.onstart = () => setIsSpeaking(true);
+      utterance.onend = () => setIsSpeaking(false);
+      utterance.onerror = () => setIsSpeaking(false);
       window.speechSynthesis.speak(utterance);
     },
     [autoSpeak, ttsSupported]
   );
+
+  const stopSpeaking = () => {
+    if (ttsSupported) {
+      window.speechSynthesis.cancel();
+    }
+    setIsSpeaking(false);
+  };
 
   const sendMessageText = useCallback(
     async (textToSend: string) => {
@@ -345,29 +368,56 @@ const Play = () => {
     if (isListening) {
       recognitionRef.current?.stop();
       setIsListening(false);
+      setVoiceStatus(null);
       return;
     }
 
+    stopSpeaking();
+    setVoiceStatus("Listening... speak your question");
     const recognition = new RecognitionCtor();
     recognition.lang = "en-US";
-    recognition.interimResults = false;
+    recognition.interimResults = true;
     recognition.maxAlternatives = 1;
+    let finalTranscript = "";
     recognition.onresult = (event) => {
-      const transcript = event.results[0]?.[0]?.transcript || "";
-      if (transcript.trim()) {
-        void sendMessageText(transcript);
+      let interim = "";
+      for (let i = 0; i < event.results.length; i++) {
+        const result = event.results[i];
+        const text = result?.[0]?.transcript || "";
+        if (result?.isFinal) {
+          finalTranscript += text;
+        } else {
+          interim += text;
+        }
+      }
+      setChatInput((finalTranscript + interim).trim());
+      if (finalTranscript.trim()) {
+        setVoiceStatus(null);
+        recognition.stop();
+        void sendMessageText(finalTranscript);
       }
     };
-    recognition.onerror = () => setIsListening(false);
-    recognition.onend = () => setIsListening(false);
+    recognition.onerror = (event) => {
+      setIsListening(false);
+      if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+        setVoiceStatus("Mic access blocked — allow microphone permission in your browser.");
+      } else if (event.error === "no-speech") {
+        setVoiceStatus("No speech detected — tap the mic and try again.");
+      } else {
+        setVoiceStatus(`Voice input error (${event.error}).`);
+      }
+    };
+    recognition.onend = () => {
+      setIsListening(false);
+    };
     recognitionRef.current = recognition;
     setIsListening(true);
     recognition.start();
   };
 
   const toggleAutoSpeak = () => {
-    if (autoSpeak && ttsSupported) {
-      window.speechSynthesis.cancel();
+    if (autoSpeak) {
+      stopSpeaking();
     }
     setAutoSpeak((prev) => !prev);
   };
@@ -435,18 +485,37 @@ const Play = () => {
         <div className="chat-panel">
           <div className="chat-header">
             <span className="chat-title">💬 Talk with {config.developer.name}</span>
-            {ttsSupported && (
-              <button
-                type="button"
-                className={`voice-toggle-btn ${autoSpeak ? "active" : ""}`}
-                onClick={toggleAutoSpeak}
-                title="Toggle browser voice replies"
-                data-cursor="disable"
-              >
-                {autoSpeak ? "🔊 Voice On" : "🔇 Voice Off"}
-              </button>
-            )}
+            <div className="chat-voice-controls">
+              {isSpeaking && (
+                <button
+                  type="button"
+                  className="voice-stop-btn"
+                  onClick={stopSpeaking}
+                  title="Stop speaking"
+                  data-cursor="disable"
+                >
+                  <MdStop /> Stop
+                </button>
+              )}
+              {ttsSupported && (
+                <button
+                  type="button"
+                  className={`voice-toggle-btn ${autoSpeak ? "active" : ""}`}
+                  onClick={toggleAutoSpeak}
+                  title="Toggle browser voice replies"
+                  data-cursor="disable"
+                >
+                  {autoSpeak ? <MdVolumeUp /> : <MdVolumeOff />}
+                  <span>{autoSpeak ? "Voice On" : "Voice Off"}</span>
+                </button>
+              )}
+            </div>
           </div>
+          {voiceStatus && (
+            <div className={`voice-status-bar ${isListening ? "listening" : ""}`}>
+              {voiceStatus}
+            </div>
+          )}
           <div className="chat-messages">
             {chatMessages.map((msg, index) => (
               <div key={index} className={`chat-message ${msg.role}`}>
@@ -481,9 +550,10 @@ const Play = () => {
                 className={`chat-mic-btn ${isListening ? "listening" : ""}`}
                 onClick={toggleVoiceInput}
                 title={isListening ? "Stop listening" : "Push to talk"}
+                aria-label={isListening ? "Stop listening" : "Push to talk"}
                 data-cursor="disable"
               >
-                🎙️
+                {isListening ? <MdStop /> : <MdMic />}
               </button>
             )}
             <button

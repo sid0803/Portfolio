@@ -1,27 +1,29 @@
 .arch-modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 10000;
-  background: rgba(7, 5, 10, 0.82);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  z-index: 20000;
+  background: rgba(7, 5, 10, 0.84);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 24px;
+  box-sizing: border-box;
 }
 
 .arch-modal-card {
   width: 100%;
   max-width: 760px;
-  max-height: 88vh;
-  overflow-y: auto;
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
   background: #110d17;
   border: 1px solid rgba(194, 164, 255, 0.35);
   border-radius: 16px;
-  padding: 28px;
   color: #eae5ec;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+  overflow: hidden;
 }
 
 .arch-modal-header {
@@ -29,26 +31,44 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 16px;
-  padding-bottom: 16px;
+  padding: 22px 26px 16px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: #14101c;
+  flex-shrink: 0;
+}
+
+.arch-modal-body {
+  padding: 20px 26px 24px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(194, 164, 255, 0.35) transparent;
+}
+
+.arch-modal-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.arch-modal-body::-webkit-scrollbar-thumb {
+  background: rgba(194, 164, 255, 0.3);
+  border-radius: 99px;
 }
 
 .arch-modal-header h3 {
   margin: 0;
-  font-size: 22px;
+  font-size: 21px;
   font-weight: 600;
   color: #ffffff;
 }
 
 .arch-modal-header p {
-  margin: 6px 0 0;
+  margin: 5px 0 0;
   font-size: 13px;
   color: var(--accentColor);
 }
 
 .arch-modal-close {
   background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   color: #ffffff;
   width: 34px;
   height: 34px;
@@ -65,7 +85,11 @@
 }
 
 .arch-section {
-  margin-top: 22px;
+  margin-top: 20px;
+}
+
+.arch-section:first-child {
+  margin-top: 0;
 }
 
 .arch-section h4 {
@@ -222,11 +246,23 @@
 }
 
 @media only screen and (max-width: 600px) {
+  .arch-modal-backdrop {
+    padding: 12px;
+  }
+
   .arch-modal-card {
-    padding: 20px;
+    max-height: calc(100vh - 24px);
+  }
+
+  .arch-modal-header {
+    padding: 16px 18px 12px;
+  }
+
+  .arch-modal-body {
+    padding: 16px 18px 18px;
   }
 
   .arch-modal-header h3 {
-    font-size: 18px;
+    font-size: 17px;
   }
 }
