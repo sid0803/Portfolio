@@ -767,6 +767,58 @@ body:has(.play-page) {
   box-shadow: 0 0 20px rgba(194, 164, 255, 0.4);
 }
 
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.voice-toggle-btn {
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  border: 1px solid rgba(194, 164, 255, 0.25);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.78);
+  transition: all 0.2s ease;
+}
+
+.voice-toggle-btn.active {
+  background: rgba(194, 164, 255, 0.2);
+  border-color: var(--accentColor);
+  color: #ffffff;
+}
+
+.chat-mic-btn {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(194, 164, 255, 0.25);
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.chat-mic-btn:hover {
+  border-color: var(--accentColor);
+}
+
+.chat-mic-btn.listening {
+  background: rgba(244, 63, 94, 0.22);
+  border-color: #fb7185;
+  box-shadow: 0 0 14px rgba(244, 63, 94, 0.45);
+}
+
 /* Responsive for chat */
 @media only screen and (max-width: 1100px) {
   .chess-container {

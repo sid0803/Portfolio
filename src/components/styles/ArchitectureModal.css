@@ -1,0 +1,232 @@
+.arch-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(7, 5, 10, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.arch-modal-card {
+  width: 100%;
+  max-width: 760px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: #110d17;
+  border: 1px solid rgba(194, 164, 255, 0.35);
+  border-radius: 16px;
+  padding: 28px;
+  color: #eae5ec;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.arch-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.arch-modal-header h3 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.arch-modal-header p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--accentColor);
+}
+
+.arch-modal-close {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.arch-modal-close:hover {
+  background: var(--accentColor);
+  color: #0b080c;
+}
+
+.arch-section {
+  margin-top: 22px;
+}
+
+.arch-section h4 {
+  margin: 0 0 10px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.arch-pipeline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.arch-pipeline-step-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.arch-pipeline-step {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(194, 164, 255, 0.12);
+  border: 1px solid rgba(194, 164, 255, 0.3);
+  font-size: 13px;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+.arch-pipeline-arrow {
+  color: var(--accentColor);
+  font-weight: 600;
+}
+
+.arch-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.arch-metric-box {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.arch-metric-value {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--accentColor);
+}
+
+.arch-metric-label {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.arch-latency-box {
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid rgba(194, 164, 255, 0.2);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.arch-latency-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.arch-latency-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.arch-latency-meta .accent {
+  color: #34d399;
+}
+
+.arch-latency-track {
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.arch-latency-fill {
+  height: 100%;
+  border-radius: 99px;
+}
+
+.arch-latency-fill.before {
+  background: rgba(244, 63, 94, 0.75);
+}
+
+.arch-latency-fill.after {
+  background: linear-gradient(90deg, #34d399, #22d3ee);
+}
+
+.arch-latency-summary {
+  margin: 0;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.arch-highlights {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.arch-highlights li {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.arch-modal-footer {
+  margin-top: 22px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.arch-github-btn {
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: 8px;
+  background: var(--accentColor);
+  color: #0b080c;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.2s ease;
+}
+
+.arch-github-btn:hover {
+  color: #0b080c;
+  transform: translateY(-2px);
+}
+
+@media only screen and (max-width: 600px) {
+  .arch-modal-card {
+    padding: 20px;
+  }
+
+  .arch-modal-header h3 {
+    font-size: 18px;
+  }
+}

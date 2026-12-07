@@ -32,9 +32,30 @@ interface MoveHistory {
 }
 
 interface ChatMessage {
-  role: 'user' | 'assistant' | 'system';
+  role: "user" | "assistant" | "system";
   content: string;
 }
+
+interface SpeechRecognitionResultItem {
+  transcript: string;
+}
+
+interface SpeechRecognitionEventLike {
+  results: ArrayLike<ArrayLike<SpeechRecognitionResultItem>>;
+}
+
+interface SpeechRecognitionInstance {
+  lang: string;
+  interimResults: boolean;
+  maxAlternatives: number;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
+type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance;
 
 const SYSTEM_PROMPT = `You are ${config.developer.fullName}, an AI Engineer specializing in Voice AI, LLMs, and Python Backends. You are NOT an AI assistant - you ARE ${config.developer.name} himself chatting with visitors on your portfolio website.
 
@@ -46,7 +67,7 @@ About you (${config.developer.fullName}):
   * AI/ML Developer at TechLadder.ai (Sep 2026 – Dec 2026): Built LiveKit SIP two-way calling, profiled voice-agent CPU with py-spy (tracing ~44% CPU to shadow-mode VAD models), removed 105K–132K redundant events, improved APIs (51->1 queries, OOM fixes, cursor pagination), built Shopify/Zoho CRM adapters with 246 passing tests, integrated Gemini speech-to-speech & Cartesia voices.
   * Product Analyst & AI & Automation Engineer at InDiiServe Solutions Pvt. Ltd. (Feb 2026 – Sep 2026): Built Asha, a speech-to-speech hospital receptionist (FastAPI, AsyncIO, AWS Bedrock Nova Sonic, Exotel SIP) cutting response time by 60% (4.5s to <1800ms), added FAISS retrieval & emergency triage, and built a client-facing call analytics website.
 - Specialties: ${config.skills.develop.tools.join(", ")}, ${config.skills.design.tools.join(", ")}
-- Key projects: ${config.projects.map(p => p.title).join(", ")}
+- Key projects: ${config.projects.map((p) => p.title).join(", ")}
 - Personality: Friendly, technical, pragmatic, hands-on with LiveKit SIP, RAG, and performance profiling.
 - Contact: ${config.social.email}
 
@@ -56,6 +77,14 @@ Rules:
 3. If asked about work/projects, share concrete metrics and architecture details from your experience.
 4. Never say you are an AI or language model - you are ${config.developer.name}
 5. Use occasional emoji like ⚡ or 🚀 to show passion for tech.`;
+
+const getSpeechRecognitionCtor = (): SpeechRecognitionConstructor | null => {
+  const win = window as unknown as {
+    SpeechRecognition?: SpeechRecognitionConstructor;
+    webkitSpeechRecognition?: SpeechRecognitionConstructor;
+  };
+  return win.SpeechRecognition || win.webkitSpeechRecognition || null;
+};
 
 const Play = () => {
   const [game, setGame] = useState(new Chess());
@@ -71,28 +100,45 @@ const Play = () => {
   const [engineThinking, setEngineThinking] = useState(false);
   const redoxchessRef = useRef<RedoxChessEngine | null>(null);
 
-  // Chat state
+  // Chat + free browser Voice Mode state
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
-    { role: 'assistant', content: `Hello! I'm ${config.developer.name} 👋 Feel free to ask me anything about my Voice AI systems, LiveKit SIP work, or Python backends!` }
+    {
+      role: "assistant",
+      content: `Hello! I'm ${config.developer.name} 👋 Ask me anything about my Voice AI systems, LiveKit SIP work, or Python backends — or tap the mic to talk!`,
+    },
   ]);
-  const [chatInput, setChatInput] = useState('');
+  const [chatInput, setChatInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const [autoSpeak, setAutoSpeak] = useState(false);
+  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
+  const speechSupported =
+    typeof window !== "undefined" && Boolean(getSpeechRecognitionCtor());
+  const ttsSupported =
+    typeof window !== "undefined" && "speechSynthesis" in window;
 
-  const files = boardFlipped ? ['h', 'g', 'f', 'e', 'd', 'c', 'b', 'a'] : ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
-  const ranks = boardFlipped ? ['1', '2', '3', '4', '5', '6', '7', '8'] : ['8', '7', '6', '5', '4', '3', '2', '1'];
+  const files = boardFlipped
+    ? ["h", "g", "f", "e", "d", "c", "b", "a"]
+    : ["a", "b", "c", "d", "e", "f", "g", "h"];
+  const ranks = boardFlipped
+    ? ["1", "2", "3", "4", "5", "6", "7", "8"]
+    : ["8", "7", "6", "5", "4", "3", "2", "1"];
 
   const updateGameStatus = useCallback((g: Chess) => {
     if (g.isCheckmate()) {
-      setGameStatus(g.turn() === 'w' ? 'Checkmate! Black wins!' : 'Checkmate! White wins!');
+      setGameStatus(
+        g.turn() === "w" ? "Checkmate! Black wins!" : "Checkmate! White wins!"
+      );
     } else if (g.isDraw()) {
-      if (g.isStalemate()) setGameStatus('Draw by stalemate');
-      else if (g.isThreefoldRepetition()) setGameStatus('Draw by repetition');
-      else if (g.isInsufficientMaterial()) setGameStatus('Draw by insufficient material');
-      else setGameStatus('Draw');
+      if (g.isStalemate()) setGameStatus("Draw by stalemate");
+      else if (g.isThreefoldRepetition()) setGameStatus("Draw by repetition");
+      else if (g.isInsufficientMaterial())
+        setGameStatus("Draw by insufficient material");
+      else setGameStatus("Draw");
     } else if (g.isCheck()) {
-      setGameStatus(g.turn() === 'w' ? 'White is in check!' : 'Black is in check!');
+      setGameStatus(g.turn() === "w" ? "White is in check!" : "Black is in check!");
     } else {
-      setGameStatus(g.turn() === 'w' ? "White's turn" : "Black's turn");
+      setGameStatus(g.turn() === "w" ? "White's turn" : "Black's turn");
     }
   }, []);
 
@@ -108,11 +154,54 @@ const Play = () => {
     initEngine();
     return () => {
       redoxchessRef.current?.quit();
+      recognitionRef.current?.stop();
+      if (ttsSupported) {
+        window.speechSynthesis.cancel();
+      }
     };
-  }, []);
+  }, [ttsSupported]);
+
+  const makeMove = useCallback(
+    (from: Square, to: Square) => {
+      try {
+        const gameCopy = new Chess(game.fen());
+        const move = gameCopy.move({ from, to, promotion: "q" });
+
+        if (move) {
+          if (move.captured) {
+            if (move.color === "w") {
+              setCapturedBlack((prev) => [...prev, move.captured!]);
+            } else {
+              setCapturedWhite((prev) => [...prev, move.captured!]);
+            }
+          }
+
+          setMoveHistory((prev) => [
+            ...prev,
+            {
+              from: move.from,
+              to: move.to,
+              piece: move.piece,
+              captured: move.captured,
+              san: move.san,
+            },
+          ]);
+
+          setLastMove({ from, to });
+          setGame(gameCopy);
+          setSelectedSquare(null);
+          setPossibleMoves([]);
+        }
+      } catch {
+        setSelectedSquare(null);
+        setPossibleMoves([]);
+      }
+    },
+    [game]
+  );
 
   useEffect(() => {
-    if (game.turn() === 'b' && !game.isGameOver() && redoxchessRef.current) {
+    if (game.turn() === "b" && !game.isGameOver() && redoxchessRef.current) {
       setEngineThinking(true);
       redoxchessRef.current.setPosition(game.fen());
       redoxchessRef.current.getBestMove((move) => {
@@ -122,73 +211,33 @@ const Play = () => {
         setEngineThinking(false);
       }, 12);
     }
-  }, [game]);
+  }, [game, makeMove]);
 
-  const getPieceAt = (square: Square): { type: PieceSymbol; color: Color } | null => {
+  const getPieceAt = (
+    square: Square
+  ): { type: PieceSymbol; color: Color } | null => {
     return game.get(square) || null;
   };
 
   const handleSquareClick = (square: Square) => {
-    if (engineThinking || game.turn() !== 'w') return;
+    if (engineThinking || game.turn() !== "w") return;
     const piece = getPieceAt(square);
 
-    // If a piece is already selected
     if (selectedSquare) {
-      // Try to make a move
       if (possibleMoves.includes(square)) {
         makeMove(selectedSquare, square);
       } else if (piece && piece.color === game.turn()) {
-        // Select a different piece of the same color
         setSelectedSquare(square);
         const moves = game.moves({ square, verbose: true });
-        setPossibleMoves(moves.map(m => m.to as Square));
+        setPossibleMoves(moves.map((m) => m.to as Square));
       } else {
-        // Deselect
         setSelectedSquare(null);
         setPossibleMoves([]);
       }
-    } else {
-      // Select a piece if it's the current player's turn
-      if (piece && piece.color === game.turn()) {
-        setSelectedSquare(square);
-        const moves = game.moves({ square, verbose: true });
-        setPossibleMoves(moves.map(m => m.to as Square));
-      }
-    }
-  };
-
-  const makeMove = (from: Square, to: Square) => {
-    try {
-      const gameCopy = new Chess(game.fen());
-      const move = gameCopy.move({ from, to, promotion: 'q' }); // Auto-promote to queen
-
-      if (move) {
-        // Update captured pieces
-        if (move.captured) {
-          if (move.color === 'w') {
-            setCapturedBlack(prev => [...prev, move.captured!]);
-          } else {
-            setCapturedWhite(prev => [...prev, move.captured!]);
-          }
-        }
-
-        // Update move history
-        setMoveHistory(prev => [...prev, {
-          from: move.from,
-          to: move.to,
-          piece: move.piece,
-          captured: move.captured,
-          san: move.san
-        }]);
-
-        setLastMove({ from: from, to: to });
-        setGame(gameCopy);
-        setSelectedSquare(null);
-        setPossibleMoves([]);
-      }
-    } catch {
-      setSelectedSquare(null);
-      setPossibleMoves([]);
+    } else if (piece && piece.color === game.turn()) {
+      setSelectedSquare(square);
+      const moves = game.moves({ square, verbose: true });
+      setPossibleMoves(moves.map((m) => m.to as Square));
     }
   };
 
@@ -205,9 +254,8 @@ const Play = () => {
   };
 
   const flipBoard = () => {
-    // If game is in progress, ask to start new game
     if (moveHistory.length > 0) {
-      if (window.confirm('Start new game?')) {
+      if (window.confirm("Start new game?")) {
         resetGame();
         setBoardFlipped(!boardFlipped);
       }
@@ -216,59 +264,116 @@ const Play = () => {
     setBoardFlipped(!boardFlipped);
   };
 
-  const sendMessage = async () => {
-    if (!chatInput.trim()) return;
+  const speakText = useCallback(
+    (text: string) => {
+      if (!ttsSupported || !autoSpeak) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 1.05;
+      window.speechSynthesis.speak(utterance);
+    },
+    [autoSpeak, ttsSupported]
+  );
 
-    const userMessage: ChatMessage = { role: 'user', content: chatInput };
-    setChatMessages(prev => [...prev, userMessage]);
-    setChatInput('');
-    setIsTyping(true);
+  const sendMessageText = useCallback(
+    async (textToSend: string) => {
+      const trimmed = textToSend.trim();
+      if (!trimmed) return;
 
-    try {
-      const messages = [
-        { role: 'system', content: SYSTEM_PROMPT },
-        ...chatMessages.filter(m => m.role !== 'system').map(m => ({
-          role: m.role,
-          content: m.content
-        })),
-        { role: 'user', content: chatInput }
-      ];
+      const userMessage: ChatMessage = { role: "user", content: trimmed };
+      setChatMessages((prev) => [...prev, userMessage]);
+      setChatInput("");
+      setIsTyping(true);
 
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          messages: messages,
-        }),
-      });
+      try {
+        const messages = [
+          { role: "system", content: SYSTEM_PROMPT },
+          ...chatMessages
+            .filter((m) => m.role !== "system")
+            .map((m) => ({
+              role: m.role,
+              content: m.content,
+            })),
+          { role: "user", content: trimmed },
+        ];
 
-      const data = await response.json();
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            messages,
+          }),
+        });
 
-      if (data.choices && data.choices[0]?.message?.content) {
-        const assistantMessage: ChatMessage = {
-          role: 'assistant',
-          content: data.choices[0].message.content
+        const data = await response.json();
+
+        if (data.choices && data.choices[0]?.message?.content) {
+          const replyContent = data.choices[0].message.content as string;
+          const assistantMessage: ChatMessage = {
+            role: "assistant",
+            content: replyContent,
+          };
+          setChatMessages((prev) => [...prev, assistantMessage]);
+          speakText(replyContent);
+        } else {
+          throw new Error("Invalid response");
+        }
+      } catch (error) {
+        console.error("Chat error:", error);
+        const errorMessage: ChatMessage = {
+          role: "assistant",
+          content: "Sorry, having some connection issues. Try again? 😅",
         };
-        setChatMessages(prev => [...prev, assistantMessage]);
-      } else {
-        throw new Error('Invalid response');
+        setChatMessages((prev) => [...prev, errorMessage]);
+      } finally {
+        setIsTyping(false);
       }
-    } catch (error) {
-      console.error('Chat error:', error);
-      const errorMessage: ChatMessage = {
-        role: 'assistant',
-        content: 'Sorry, having some connection issues. Try again? 😅'
-      };
-      setChatMessages(prev => [...prev, errorMessage]);
-    } finally {
-      setIsTyping(false);
+    },
+    [chatMessages, speakText]
+  );
+
+  const sendMessage = () => {
+    void sendMessageText(chatInput);
+  };
+
+  const toggleVoiceInput = () => {
+    const RecognitionCtor = getSpeechRecognitionCtor();
+    if (!RecognitionCtor) return;
+
+    if (isListening) {
+      recognitionRef.current?.stop();
+      setIsListening(false);
+      return;
     }
+
+    const recognition = new RecognitionCtor();
+    recognition.lang = "en-US";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.onresult = (event) => {
+      const transcript = event.results[0]?.[0]?.transcript || "";
+      if (transcript.trim()) {
+        void sendMessageText(transcript);
+      }
+    };
+    recognition.onerror = () => setIsListening(false);
+    recognition.onend = () => setIsListening(false);
+    recognitionRef.current = recognition;
+    setIsListening(true);
+    recognition.start();
+  };
+
+  const toggleAutoSpeak = () => {
+    if (autoSpeak && ttsSupported) {
+      window.speechSynthesis.cancel();
+    }
+    setAutoSpeak((prev) => !prev);
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       sendMessage();
     }
@@ -279,11 +384,13 @@ const Play = () => {
     const key = `${piece.color}${piece.type.toUpperCase()}`;
     const svg = PIECES[key];
     if (!svg) return null;
-    return <div className="chess-piece" dangerouslySetInnerHTML={{ __html: svg }} />;
+    return (
+      <div className="chess-piece" dangerouslySetInnerHTML={{ __html: svg }} />
+    );
   };
 
   const isSquareLight = (file: string, rank: string): boolean => {
-    const fileIndex = 'abcdefgh'.indexOf(file);
+    const fileIndex = "abcdefgh".indexOf(file);
     const rankIndex = parseInt(rank) - 1;
     return (fileIndex + rankIndex) % 2 === 1;
   };
@@ -293,7 +400,11 @@ const Play = () => {
       const key = `${color}${piece.toUpperCase()}`;
       const svg = PIECES[key];
       return (
-        <div key={index} className="captured-piece" dangerouslySetInnerHTML={{ __html: svg || '' }} />
+        <div
+          key={index}
+          className="captured-piece"
+          dangerouslySetInnerHTML={{ __html: svg || "" }}
+        />
       );
     });
   };
@@ -303,8 +414,8 @@ const Play = () => {
     for (let i = 0; i < moveHistory.length; i += 2) {
       formatted.push({
         moveNum: Math.floor(i / 2) + 1,
-        white: moveHistory[i]?.san || '',
-        black: moveHistory[i + 1]?.san || ''
+        white: moveHistory[i]?.san || "",
+        black: moveHistory[i + 1]?.san || "",
       });
     }
     return formatted;
@@ -324,6 +435,17 @@ const Play = () => {
         <div className="chat-panel">
           <div className="chat-header">
             <span className="chat-title">💬 Talk with {config.developer.name}</span>
+            {ttsSupported && (
+              <button
+                type="button"
+                className={`voice-toggle-btn ${autoSpeak ? "active" : ""}`}
+                onClick={toggleAutoSpeak}
+                title="Toggle browser voice replies"
+                data-cursor="disable"
+              >
+                {autoSpeak ? "🔊 Voice On" : "🔇 Voice Off"}
+              </button>
+            )}
           </div>
           <div className="chat-messages">
             {chatMessages.map((msg, index) => (
@@ -334,7 +456,9 @@ const Play = () => {
             {isTyping && (
               <div className="chat-message assistant">
                 <div className="message-content typing">
-                  <span></span><span></span><span></span>
+                  <span></span>
+                  <span></span>
+                  <span></span>
                 </div>
               </div>
             )}
@@ -343,13 +467,30 @@ const Play = () => {
             <input
               type="text"
               className="chat-input"
-              placeholder="Type a message..."
+              placeholder={
+                isListening ? "Listening..." : "Type or tap mic to ask..."
+              }
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
               onKeyPress={handleKeyPress}
               data-cursor="disable"
             />
-            <button className="chat-send-btn" onClick={sendMessage} data-cursor="disable">
+            {speechSupported && (
+              <button
+                type="button"
+                className={`chat-mic-btn ${isListening ? "listening" : ""}`}
+                onClick={toggleVoiceInput}
+                title={isListening ? "Stop listening" : "Push to talk"}
+                data-cursor="disable"
+              >
+                🎙️
+              </button>
+            )}
+            <button
+              className="chat-send-btn"
+              onClick={sendMessage}
+              data-cursor="disable"
+            >
               ➤
             </button>
           </div>
@@ -365,56 +506,62 @@ const Play = () => {
               </div>
               <div className="player-details">
                 <span className="player-name">{config.developer.name}</span>
-                <span className="player-rating">{engineThinking ? '🤔 Thinking...' : 'ELO 3000+'}</span>
+                <span className="player-rating">
+                  {engineThinking ? "🤔 Thinking..." : "ELO 3000+"}
+                </span>
               </div>
             </div>
             <div className="captured-pieces">
-              {renderCapturedPieces(capturedWhite, 'w')}
+              {renderCapturedPieces(capturedWhite, "w")}
             </div>
           </div>
 
           {/* Chess Board */}
           <div className="chess-board-wrapper">
             <div className="chess-board">
-              {ranks.map((rank) => (
+              {ranks.map((rank) =>
                 files.map((file) => {
                   const square = `${file}${rank}` as Square;
                   const piece = getPieceAt(square);
                   const isLight = isSquareLight(file, rank);
                   const isSelected = selectedSquare === square;
                   const isPossibleMove = possibleMoves.includes(square);
-                  const isLastMoveSquare = lastMove && (lastMove.from === square || lastMove.to === square);
-                  const isCheck = game.isCheck() && piece?.type === 'k' && piece?.color === game.turn();
+                  const isLastMoveSquare =
+                    lastMove &&
+                    (lastMove.from === square || lastMove.to === square);
+                  const isCheck =
+                    game.isCheck() &&
+                    piece?.type === "k" &&
+                    piece?.color === game.turn();
 
                   return (
                     <div
                       key={square}
-                      className={`chess-square ${isLight ? 'light' : 'dark'} 
-                        ${isSelected ? 'selected' : ''} 
-                        ${isLastMoveSquare ? 'last-move' : ''}
-                        ${isCheck ? 'in-check' : ''}`}
+                      className={`chess-square ${isLight ? "light" : "dark"} 
+                        ${isSelected ? "selected" : ""} 
+                        ${isLastMoveSquare ? "last-move" : ""}
+                        ${isCheck ? "in-check" : ""}`}
                       onClick={() => handleSquareClick(square)}
                       data-cursor="disable"
                     >
-                      {/* Coordinate labels */}
-                      {file === (boardFlipped ? 'h' : 'a') && (
+                      {file === (boardFlipped ? "h" : "a") && (
                         <span className="coord-rank">{rank}</span>
                       )}
-                      {rank === (boardFlipped ? '8' : '1') && (
+                      {rank === (boardFlipped ? "8" : "1") && (
                         <span className="coord-file">{file}</span>
                       )}
 
-                      {/* Piece */}
                       {renderPiece(piece)}
 
-                      {/* Possible move indicator */}
                       {isPossibleMove && (
-                        <div className={`move-indicator ${piece ? 'capture' : ''}`} />
+                        <div
+                          className={`move-indicator ${piece ? "capture" : ""}`}
+                        />
                       )}
                     </div>
                   );
                 })
-              ))}
+              )}
             </div>
           </div>
 
@@ -426,23 +573,23 @@ const Play = () => {
               </div>
               <div className="player-details">
                 <span className="player-name">You</span>
-                <span className="player-rating">{playerColor === 'w' ? 'White' : 'Black'}</span>
+                <span className="player-rating">
+                  {playerColor === "w" ? "White" : "Black"}
+                </span>
               </div>
             </div>
             <div className="captured-pieces">
-              {renderCapturedPieces(capturedBlack, 'b')}
+              {renderCapturedPieces(capturedBlack, "b")}
             </div>
           </div>
         </div>
 
         {/* Right Panel - Controls & Move History */}
         <div className="chess-side-panel right-panel">
-          {/* Game Status */}
           <div className="game-status">
-            <span className={game.isCheck() ? 'check' : ''}>{gameStatus}</span>
+            <span className={game.isCheck() ? "check" : ""}>{gameStatus}</span>
           </div>
 
-          {/* Move History */}
           <div className="move-history">
             <div className="move-history-header">Moves</div>
             <div className="move-history-list">
@@ -456,12 +603,19 @@ const Play = () => {
             </div>
           </div>
 
-          {/* Controls */}
           <div className="game-controls">
-            <button onClick={resetGame} className="control-btn" data-cursor="disable">
+            <button
+              onClick={resetGame}
+              className="control-btn"
+              data-cursor="disable"
+            >
               New Game
             </button>
-            <button onClick={flipBoard} className="control-btn" data-cursor="disable">
+            <button
+              onClick={flipBoard}
+              className="control-btn"
+              data-cursor="disable"
+            >
               Flip Board
             </button>
           </div>

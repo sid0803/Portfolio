@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { Link } from "react-router-dom";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import HoverLinks from "./HoverLinks";
 import { gsap } from "gsap";
@@ -27,43 +28,50 @@ const Navbar = () => {
     lenis.stop();
 
     // Handle smooth scroll animation frame
+    let rafId = 0;
     function raf(time: number) {
       lenis?.raf(time);
-      requestAnimationFrame(raf);
+      rafId = requestAnimationFrame(raf);
     }
-    requestAnimationFrame(raf);
+    rafId = requestAnimationFrame(raf);
 
-    // Handle navigation links
-    let links = document.querySelectorAll(".header ul a");
+    // Handle navigation anchor links
+    const links = document.querySelectorAll(".header ul a[data-href]");
+    const cleanups: (() => void)[] = [];
     links.forEach((elem) => {
-      let element = elem as HTMLAnchorElement;
-      element.addEventListener("click", (e) => {
-        if (window.innerWidth > 1024) {
+      const element = elem as HTMLAnchorElement;
+      const onClick = (e: Event) => {
+        const current = e.currentTarget as HTMLAnchorElement;
+        const section = current.getAttribute("data-href");
+        if (window.innerWidth > 1024 && section && lenis) {
           e.preventDefault();
-          let elem = e.currentTarget as HTMLAnchorElement;
-          let section = elem.getAttribute("data-href");
-          if (section && lenis) {
-            const target = document.querySelector(section) as HTMLElement;
-            if (target) {
-              lenis.scrollTo(target, {
-                offset: 0,
-                duration: 1.5,
-              });
-            }
+          const target = document.querySelector(section) as HTMLElement | null;
+          if (target) {
+            lenis.scrollTo(target, {
+              offset: 0,
+              duration: 1.5,
+            });
           }
         }
-      });
+      };
+      element.addEventListener("click", onClick);
+      cleanups.push(() => element.removeEventListener("click", onClick));
     });
 
     // Handle resize
-    window.addEventListener("resize", () => {
+    const onResize = () => {
       lenis?.resize();
-    });
+    };
+    window.addEventListener("resize", onResize);
 
     return () => {
+      cancelAnimationFrame(rafId);
+      cleanups.forEach((fn) => fn());
+      window.removeEventListener("resize", onResize);
       lenis?.destroy();
     };
   }, []);
+
   return (
     <>
       <div className="header">
@@ -84,6 +92,11 @@ const Navbar = () => {
             </a>
           </li>
           <li>
+            <a data-href="#experience" href="#experience">
+              <HoverLinks text="EXPERIENCE" />
+            </a>
+          </li>
+          <li>
             <a data-href="#work" href="#work">
               <HoverLinks text="WORK" />
             </a>
@@ -92,6 +105,11 @@ const Navbar = () => {
             <a data-href="#contact" href="#contact">
               <HoverLinks text="CONTACT" />
             </a>
+          </li>
+          <li>
+            <Link to="/play" data-cursor="disable">
+              <HoverLinks text="PLAY" />
+            </Link>
           </li>
         </ul>
       </div>
