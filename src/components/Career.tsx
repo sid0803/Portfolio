@@ -41,7 +41,7 @@ const Career = () => {
                   </ul>
                 )}
                 <div style={{ fontSize: '12px', marginTop: '15px', color: 'var(--accentColor)', opacity: 0.9 }}>
-                  {exp.period}
+                  {exp.period}{exp.location ? ` • ${exp.location}` : ''}
                 </div>
               </div>
             </div>

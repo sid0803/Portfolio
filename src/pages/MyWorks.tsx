@@ -27,6 +27,27 @@ const MyWorks = () => {
               <p className="myworks-card-category">{project.category}</p>
               <p className="myworks-card-description">{project.description}</p>
               <p className="myworks-card-tech">{project.technologies}</p>
+              {project.github && (
+                <a
+                  href={project.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: "inline-block",
+                    marginTop: "14px",
+                    color: "#ffffff",
+                    backgroundColor: "rgba(196, 129, 255, 0.2)",
+                    padding: "8px 14px",
+                    borderRadius: "6px",
+                    textDecoration: "none",
+                    fontSize: "13px",
+                    fontWeight: 500,
+                    border: "1px solid rgba(196, 129, 255, 0.4)",
+                  }}
+                >
+                  View on GitHub ↗
+                </a>
+              )}
             </div>
           </div>
         ))}
