@@ -330,6 +330,28 @@
   }
 }
 
+.loading-skip-btn {
+  position: absolute;
+  bottom: 36px;
+  right: 36px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(11, 8, 12, 0.85);
+  color: #eae5ec;
+  border: 1px solid rgba(11, 8, 12, 0.35);
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  z-index: 20;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.loading-skip-btn:hover {
+  background: #0b080c;
+  transform: translateY(-2px);
+}
+
 @media only screen and (min-width: 1400px) {
   .loading-wrap {
     --Lsize: 210px;

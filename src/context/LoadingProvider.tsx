@@ -2,12 +2,14 @@ import { PropsWithChildren, useEffect, useState } from "react";
 import Loading from "../components/Loading";
 import { LoadingContext, LoadingType } from "./loadingContext";
 
+const shouldSkipLoader = () => {
+  if (typeof window === "undefined") return false;
+  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  return window.innerWidth <= 768 || Boolean(reducedMotion);
+};
+
 export const LoadingProvider = ({ children }: PropsWithChildren) => {
-  const [isLoading, setIsLoading] = useState(() => {
-    // Skip loading on mobile
-    if (window.innerWidth <= 768) return false;
-    return true;
-  });
+  const [isLoading, setIsLoading] = useState(() => !shouldSkipLoader());
   const [loading, setLoading] = useState(0);
 
   const value: LoadingType = {
@@ -17,8 +19,8 @@ export const LoadingProvider = ({ children }: PropsWithChildren) => {
   };
 
   useEffect(() => {
-    // Auto-start animations on mobile since there's no 3D model
-    if (window.innerWidth <= 768) {
+    // Auto-start animations on mobile or when user prefers reduced motion
+    if (shouldSkipLoader()) {
       import("../components/utils/initialFX").then((module) => {
         if (module.initialFX) {
           setTimeout(() => {

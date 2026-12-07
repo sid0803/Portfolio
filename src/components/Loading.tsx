@@ -42,6 +42,18 @@ const Loading = ({ percent }: { percent: number }) => {
     };
   }, [isLoaded, setIsLoading]);
 
+  const handleSkip = () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    setLoaded(true);
+    setClicked(true);
+    import("./utils/initialFX").then((module) => {
+      if (module.initialFX) {
+        module.initialFX();
+      }
+      setIsLoading(false);
+    });
+  };
+
   function handleMouseMove(e: React.MouseEvent<HTMLElement>) {
     const { currentTarget: target } = e;
     const rect = target.getBoundingClientRect();
@@ -96,6 +108,16 @@ const Loading = ({ percent }: { percent: number }) => {
             </div>
           </div>
         </div>
+        {!clicked && (
+          <button
+            type="button"
+            className="loading-skip-btn"
+            onClick={handleSkip}
+            data-cursor="disable"
+          >
+            Skip Intro →
+          </button>
+        )}
       </div>
     </>
   );

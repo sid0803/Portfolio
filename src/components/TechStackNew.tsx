@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import "./styles/TechStackNew.css";
 
 interface TechItem {
@@ -41,19 +42,45 @@ const techStack: TechItem[][] = [
 ];
 
 const TechStackNew = () => {
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const [loadVideo, setLoadVideo] = useState(false);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setLoadVideo(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setLoadVideo(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "300px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className="techstack-new">
+    <div className="techstack-new" ref={sectionRef}>
       {/* Video Background */}
       <div className="techstack-video-container">
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="techstack-video"
-        >
-          <source src="/video/video.webm" type="video/webm" />
-        </video>
+        {loadVideo && (
+          <video
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="metadata"
+            className="techstack-video"
+          >
+            <source src="/video/video.webm" type="video/webm" />
+          </video>
+        )}
         {/* Dark Overlay */}
         <div className="techstack-overlay"></div>
       </div>
@@ -61,7 +88,7 @@ const TechStackNew = () => {
       {/* Content */}
       <div className="techstack-content">
         <h2>Tech Stack</h2>
-        
+
         <div className="techstack-pyramid">
           {techStack.map((row, rowIndex) => (
             <div key={rowIndex} className="techstack-row">
@@ -75,7 +102,12 @@ const TechStackNew = () => {
                   title={tech.name}
                   data-cursor="disable"
                 >
-                  <img src={tech.icon} alt={tech.name} />
+                  <img
+                    src={tech.icon}
+                    alt={tech.name}
+                    loading="lazy"
+                    decoding="async"
+                  />
                   <span>{tech.name}</span>
                 </a>
               ))}

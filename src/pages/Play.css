@@ -718,6 +718,37 @@ body:has(.play-page) {
   }
 }
 
+.quick-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px;
+  border-top: 1px solid rgba(194, 164, 255, 0.08);
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.quick-prompt-chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-family: inherit;
+  color: #e9d8ff;
+  background: rgba(194, 164, 255, 0.12);
+  border: 1px solid rgba(194, 164, 255, 0.28);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.quick-prompt-chip:hover:not(:disabled) {
+  background: rgba(194, 164, 255, 0.26);
+  border-color: var(--accentColor);
+}
+
+.quick-prompt-chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .chat-input-area {
   display: flex;
   gap: 8px;

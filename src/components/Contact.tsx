@@ -1,13 +1,15 @@
-import { MdArrowOutward, MdCopyright } from "react-icons/md";
+import { MdArrowOutward, MdCheck, MdContentCopy, MdCopyright } from "react-icons/md";
 import "./styles/Contact.css";
 import { config } from "../config";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const Contact = () => {
+  const [copied, setCopied] = useState(false);
+
   useEffect(() => {
     const contactTimeline = gsap.timeline({
       scrollTrigger: {
@@ -18,7 +20,6 @@ const Contact = () => {
       },
     });
 
-    // Animate title from bottom
     contactTimeline.fromTo(
       ".contact-section h3",
       {
@@ -33,7 +34,6 @@ const Contact = () => {
       }
     );
 
-    // Animate contact boxes with stagger from bottom
     contactTimeline.fromTo(
       ".contact-box",
       {
@@ -50,11 +50,20 @@ const Contact = () => {
       "-=0.4"
     );
 
-    // Clean up
     return () => {
       contactTimeline.kill();
     };
   }, []);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(config.contact.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
 
   return (
     <div className="contact-section section-container" id="contact">
@@ -63,10 +72,36 @@ const Contact = () => {
         <div className="contact-flex">
           <div className="contact-box">
             <h4>Email</h4>
-            <p>
+            <p style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
               <a href={`mailto:${config.contact.email}`} data-cursor="disable">
                 {config.contact.email}
               </a>
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                data-cursor="disable"
+                title="Copy email address"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "4px",
+                  padding: "4px 9px",
+                  borderRadius: "6px",
+                  fontSize: "12px",
+                  fontFamily: "inherit",
+                  cursor: "pointer",
+                  backgroundColor: copied
+                    ? "rgba(52, 211, 153, 0.18)"
+                    : "rgba(194, 164, 255, 0.14)",
+                  border: copied
+                    ? "1px solid rgba(52, 211, 153, 0.45)"
+                    : "1px solid rgba(194, 164, 255, 0.35)",
+                  color: copied ? "#6ee7b7" : "#eae5ec",
+                }}
+              >
+                {copied ? <MdCheck /> : <MdContentCopy />}
+                <span>{copied ? "Copied" : "Copy"}</span>
+              </button>
             </p>
             <h4>Location</h4>
             <p>
@@ -92,6 +127,15 @@ const Contact = () => {
               className="contact-social"
             >
               Linkedin <MdArrowOutward />
+            </a>
+            <a
+              href="/Resume.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cursor="disable"
+              className="contact-social"
+            >
+              Resume PDF <MdArrowOutward />
             </a>
           </div>
           <div className="contact-box">

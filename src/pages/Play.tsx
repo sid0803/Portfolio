@@ -88,6 +88,32 @@ Rules:
 4. Never say you are an AI or language model - you are ${config.developer.name}
 5. Use occasional emoji like ⚡ or 🚀 to show passion for tech.`;
 
+const QUICK_PROMPTS = [
+  "LiveKit SIP at TechLadder",
+  "How Asha hit <1800ms",
+  "Walk through OIE",
+];
+
+const buildLocalFallbackReply = (query: string): string => {
+  const q = query.toLowerCase();
+  if (q.includes("livekit") || q.includes("techladder") || q.includes("sip") || q.includes("py-spy") || q.includes("vad") || q.includes("crm")) {
+    return "At TechLadder.ai, I built LiveKit SIP inbound calling across services (taking the platform from outbound-only to two-way calling) and wrote its PRD. Using py-spy, I traced ~44% of CPU on a test call to shadow-mode VAD models, removed 105K–132K redundant events with an observer proxy, cut batch queries from 51 to 1, and shipped Shopify/Zoho CRM adapters with 246 passing tests ⚡";
+  }
+  if (q.includes("asha") || q.includes("indiiserve") || q.includes("1800") || q.includes("latency") || q.includes("hospital") || q.includes("exotel")) {
+    return "At InDiiServe Solutions, I built Asha, a speech-to-speech AI hospital receptionist using FastAPI, AsyncIO, AWS Bedrock Nova Sonic, and Exotel SIP. By trimming the prompt from 8,300 to 3,200 tokens and tuning VAD, I cut caller-perceived latency by 60%—from 4.5s down to under 1800ms—and added FAISS retrieval plus emergency triage handoff 🚀";
+  }
+  if (q.includes("oie") || q.includes("opportunity") || q.includes("lead")) {
+    return "Opportunity Intelligence Engine (OIE) is an autonomous lead-discovery agent built with Python, FastAPI, AWS Bedrock, and React. It scores prospects with LLMs across intent, urgency, and budget, and drafts personalized outreach ⚡";
+  }
+  if (q.includes("u-mem") || q.includes("umem") || q.includes("rag") || q.includes("faiss") || q.includes("document")) {
+    return "U-MEM is my semantic document retrieval (RAG) system combining OCR, HDBSCAN topic clustering, and FAISS vector search for sub-second document retrieval.";
+  }
+  if (q.includes("heartbeat") || q.includes("slack") || q.includes("notion") || q.includes("extension")) {
+    return "Heartbeat is a personal intelligence system built with Python, SQLite, and a Chrome Extension that aggregates signals from Slack, Gmail, GitHub, Notion, and Calendar into one prioritized daily action brief.";
+  }
+  return `I'm ${config.developer.fullName} — ${config.about.description} Feel free to ask about TechLadder.ai (LiveKit SIP & py-spy profiling), InDiiServe (Asha <1800ms speech-to-speech), or my projects (OIE, U-MEM, Heartbeat), or reach me at ${config.social.email}! ⚡`;
+};
+
 const getSpeechRecognitionCtor = (): SpeechRecognitionConstructor | null => {
   const win = window as unknown as {
     SpeechRecognition?: SpeechRecognitionConstructor;
@@ -343,13 +369,14 @@ const Play = () => {
         } else {
           throw new Error("Invalid response");
         }
-      } catch (error) {
-        console.error("Chat error:", error);
-        const errorMessage: ChatMessage = {
+      } catch {
+        const fallbackReply = buildLocalFallbackReply(trimmed);
+        const fallbackMessage: ChatMessage = {
           role: "assistant",
-          content: "Sorry, having some connection issues. Try again? 😅",
+          content: fallbackReply,
         };
-        setChatMessages((prev) => [...prev, errorMessage]);
+        setChatMessages((prev) => [...prev, fallbackMessage]);
+        speakText(fallbackReply);
       } finally {
         setIsTyping(false);
       }
@@ -531,6 +558,20 @@ const Play = () => {
                 </div>
               </div>
             )}
+          </div>
+          <div className="quick-prompts" aria-label="Suggested questions">
+            {QUICK_PROMPTS.map((prompt) => (
+              <button
+                key={prompt}
+                type="button"
+                className="quick-prompt-chip"
+                onClick={() => void sendMessageText(prompt)}
+                disabled={isTyping}
+                data-cursor="disable"
+              >
+                {prompt}
+              </button>
+            ))}
           </div>
           <div className="chat-input-area">
             <input

@@ -65,7 +65,7 @@ export const config = {
             title: "Opportunity Intelligence Engine (OIE)",
             category: "AI Agent / LLM",
             technologies: "Python, FastAPI, AWS Bedrock, React",
-            image: "/oie.png",
+            image: "/oie.webp",
             description: "Autonomous lead-discovery agent that scores prospects with LLMs on intent, urgency, and budget and drafts personalized outreach.",
             github: "https://github.com/sid0803/Opportunity-Intelligence-Engine-OIE-"
         },
@@ -74,7 +74,7 @@ export const config = {
             title: "U-MEM: Document Intelligence and Memory System",
             category: "RAG / Semantic Search",
             technologies: "Python, FAISS, HDBSCAN, OCR",
-            image: "/umem.png",
+            image: "/umem.webp",
             description: "Semantic document retrieval (RAG) with OCR, topic clustering, and vector search, giving sub-second retrieval.",
             github: "https://github.com/sid0803/U-MEM-Universal-Document-Intelligence-Memory-System"
         },
@@ -83,7 +83,7 @@ export const config = {
             title: "Heartbeat: Personal Intelligence System",
             category: "AI / Personal Intelligence",
             technologies: "Python, SQLite, Chrome Extension",
-            image: "/heartbeat.png",
+            image: "/heartbeat.webp",
             description: "Aggregates Slack, Gmail, GitHub, Notion, and Calendar signals into one prioritized daily action brief.",
             github: "https://github.com/sid0803/heartbeat-system"
         }
