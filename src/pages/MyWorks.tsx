@@ -78,7 +78,7 @@ const MyWorks = () => {
                         fontFamily: "inherit",
                       }}
                     >
-                      Case Study & Metrics ↗
+                      Case Study &amp; PRD ↗
                     </button>
                   )}
                 </div>

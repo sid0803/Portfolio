@@ -2,7 +2,7 @@ import { useState } from "react";
 import "./styles/Career.css";
 import { config } from "../config";
 import { CaseStudy, caseStudies } from "../data/caseStudies";
-import ArchitectureModal from "./ArchitectureModal";
+import ArchitectureModal, { ModalTab } from "./ArchitectureModal";
 
 const getDisplayYear = (period: string) => {
   if (period.includes("Present") || period.includes("NOW")) return "NOW";
@@ -26,6 +26,12 @@ const getExperienceStudy = (company: string, position: string): CaseStudy | null
 
 const Career = () => {
   const [activeStudy, setActiveStudy] = useState<CaseStudy | null>(null);
+  const [activeTab, setActiveTab] = useState<ModalTab>("overview");
+
+  const openModal = (study: CaseStudy, tab: ModalTab) => {
+    setActiveTab(tab);
+    setActiveStudy(study);
+  };
 
   return (
     <div className="career-section section-container" id="experience">
@@ -90,23 +96,42 @@ const Career = () => {
                       {exp.location ? ` • ${exp.location}` : ""}
                     </div>
                     {study && (
-                      <button
-                        type="button"
-                        onClick={() => setActiveStudy(study)}
-                        data-cursor="disable"
-                        style={{
-                          fontSize: "12px",
-                          padding: "6px 12px",
-                          borderRadius: "6px",
-                          backgroundColor: "rgba(194, 164, 255, 0.14)",
-                          border: "1px solid rgba(194, 164, 255, 0.4)",
-                          color: "#ffffff",
-                          cursor: "pointer",
-                          fontFamily: "inherit",
-                        }}
-                      >
-                        Case Study & Metrics ↗
-                      </button>
+                      <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                        <button
+                          type="button"
+                          onClick={() => openModal(study, "overview")}
+                          data-cursor="disable"
+                          style={{
+                            fontSize: "12px",
+                            padding: "6px 12px",
+                            borderRadius: "6px",
+                            backgroundColor: "rgba(255, 255, 255, 0.05)",
+                            border: "1px solid rgba(255, 255, 255, 0.2)",
+                            color: "#eae5ec",
+                            cursor: "pointer",
+                            fontFamily: "inherit",
+                          }}
+                        >
+                          Case Study ↗
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openModal(study, "prd")}
+                          data-cursor="disable"
+                          style={{
+                            fontSize: "12px",
+                            padding: "6px 12px",
+                            borderRadius: "6px",
+                            backgroundColor: "rgba(194, 164, 255, 0.16)",
+                            border: "1px solid rgba(194, 164, 255, 0.45)",
+                            color: "#ffffff",
+                            cursor: "pointer",
+                            fontFamily: "inherit",
+                          }}
+                        >
+                          PRD &amp; Metrics ↗
+                        </button>
+                      </div>
                     )}
                   </div>
                 </div>
@@ -117,6 +142,7 @@ const Career = () => {
       </div>
       <ArchitectureModal
         study={activeStudy}
+        initialTab={activeTab}
         onClose={() => setActiveStudy(null)}
       />
     </div>

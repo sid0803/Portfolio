@@ -31,10 +31,54 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 16px;
-  padding: 22px 26px 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 22px 26px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   background: #14101c;
   flex-shrink: 0;
+}
+
+.arch-modal-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 10px 26px;
+  background: #130f1a;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
+}
+
+.arch-tab-btn {
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  color: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: all 0.2s ease;
+}
+
+.arch-tab-btn:hover {
+  color: #ffffff;
+  border-color: rgba(194, 164, 255, 0.45);
+}
+
+.arch-tab-btn.active {
+  color: #0b080c;
+  background: var(--accentColor);
+  border-color: var(--accentColor);
+  font-weight: 600;
+}
+
+.arch-prd-callout {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: rgba(194, 164, 255, 0.08);
+  border-left: 3px solid var(--accentColor);
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .arch-modal-body {
