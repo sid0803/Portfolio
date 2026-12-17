@@ -59,32 +59,43 @@ const Scene = () => {
     const progress = setProgress((value) => setLoading(value));
     const { loadCharacter } = setCharacter(renderer, scene, camera);
 
-    loadCharacter().then((gltf) => {
-      if (gltf) {
-        const animations = setAnimations(gltf);
-        if (hoverDivRef.current) {
-          animations.hover(gltf, hoverDivRef.current);
-        }
-        mixer = animations.mixer;
-        const charScene = gltf.scene;
-        loadedChar = charScene;
-        scene.add(charScene);
-        headBone = charScene.getObjectByName("spine006") || null;
-        screenLight = charScene.getObjectByName("screenlight") || null;
-        progress.loaded().then(() => {
-          introTimer = setTimeout(() => {
-            light.turnOnLights();
-            animations.startIntro();
-          }, 900);
-        });
-        resizeHandler = () => {
-          if (loadedChar) {
-            handleResize(renderer, camera, canvasDiv, loadedChar);
+    // Safety fallback: never leave page locked if 3D asset load fails or stalls
+    const fallbackTimer = setTimeout(() => {
+      progress.clear();
+    }, 4500);
+
+    loadCharacter()
+      .then((gltf) => {
+        clearTimeout(fallbackTimer);
+        if (gltf) {
+          const animations = setAnimations(gltf);
+          if (hoverDivRef.current) {
+            animations.hover(gltf, hoverDivRef.current);
           }
-        };
-        window.addEventListener("resize", resizeHandler);
-      }
-    });
+          mixer = animations.mixer;
+          const charScene = gltf.scene;
+          loadedChar = charScene;
+          scene.add(charScene);
+          headBone = charScene.getObjectByName("spine006") || null;
+          screenLight = charScene.getObjectByName("screenlight") || null;
+          progress.loaded().then(() => {
+            introTimer = setTimeout(() => {
+              light.turnOnLights();
+              animations.startIntro();
+            }, 900);
+          });
+          resizeHandler = () => {
+            if (loadedChar) {
+              handleResize(renderer, camera, canvasDiv, loadedChar);
+            }
+          };
+          window.addEventListener("resize", resizeHandler);
+        }
+      })
+      .catch(() => {
+        clearTimeout(fallbackTimer);
+        progress.clear();
+      });
 
     let mouse = { x: 0, y: 0 };
     let interpolation = { x: 0.1, y: 0.2 };
@@ -141,6 +152,7 @@ const Scene = () => {
       cancelAnimationFrame(animFrameId);
       clearTimeout(debounce);
       clearTimeout(introTimer);
+      clearTimeout(fallbackTimer);
       scene.clear();
       renderer.dispose();
       if (resizeHandler) {
