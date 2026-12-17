@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CaseStudy } from "../data/caseStudies";
 import { lenis } from "./Navbar";
@@ -18,10 +18,20 @@ const ArchitectureModal = ({
   onClose,
 }: ArchitectureModalProps) => {
   const [activeTab, setActiveTab] = useState<ModalTab>(initialTab);
+  const bodyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setActiveTab(initialTab);
+    if (bodyRef.current) {
+      bodyRef.current.scrollTop = 0;
+    }
   }, [study, initialTab]);
+
+  useEffect(() => {
+    if (bodyRef.current) {
+      bodyRef.current.scrollTop = 0;
+    }
+  }, [activeTab]);
 
   useEffect(() => {
     if (!study) return;
@@ -45,11 +55,21 @@ const ArchitectureModal = ({
 
   if (!study) return null;
 
+  const handleSheetWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+    const bodyEl = bodyRef.current;
+    if (!bodyEl) return;
+    // If wheel occurs over header/tabs/backdrop (outside scrollable body), forward scroll to body
+    if (!bodyEl.contains(e.target as Node)) {
+      bodyEl.scrollTop += e.deltaY;
+    }
+  };
+
   return createPortal(
     <div
       className="pm-modal-backdrop"
       onClick={onClose}
-      onWheel={(e) => e.stopPropagation()}
+      onWheel={handleSheetWheel}
       data-lenis-prevent
       data-lenis-prevent-wheel
       role="dialog"
@@ -60,7 +80,7 @@ const ArchitectureModal = ({
       <div
         className="pm-modal-sheet"
         onClick={(e) => e.stopPropagation()}
-        onWheel={(e) => e.stopPropagation()}
+        onWheel={handleSheetWheel}
         data-lenis-prevent
         data-lenis-prevent-wheel
       >
@@ -105,6 +125,7 @@ const ArchitectureModal = ({
         </nav>
 
         <div
+          ref={bodyRef}
           className="pm-modal-body"
           onWheel={(e) => e.stopPropagation()}
           onTouchMove={(e) => e.stopPropagation()}
