@@ -49,12 +49,21 @@ const ArchitectureModal = ({
     <div
       className="pm-modal-backdrop"
       onClick={onClose}
+      onWheel={(e) => e.stopPropagation()}
+      data-lenis-prevent
+      data-lenis-prevent-wheel
       role="dialog"
       aria-modal="true"
       aria-label={study.title}
       data-cursor="disable"
     >
-      <div className="pm-modal-sheet" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="pm-modal-sheet"
+        onClick={(e) => e.stopPropagation()}
+        onWheel={(e) => e.stopPropagation()}
+        data-lenis-prevent
+        data-lenis-prevent-wheel
+      >
         <header className="pm-modal-header">
           <div className="pm-header-text">
             <span className="pm-badge">{study.badge}</span>
@@ -95,7 +104,13 @@ const ArchitectureModal = ({
           </button>
         </nav>
 
-        <div className="pm-modal-body">
+        <div
+          className="pm-modal-body"
+          onWheel={(e) => e.stopPropagation()}
+          onTouchMove={(e) => e.stopPropagation()}
+          data-lenis-prevent
+          data-lenis-prevent-wheel
+        >
           {activeTab === "overview" ? (
             <>
               <div className="pm-tldr">

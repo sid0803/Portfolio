@@ -120,13 +120,19 @@
 }
 
 .pm-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
   padding: 22px 28px 26px;
   overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  display: block;
   scrollbar-width: thin;
   scrollbar-color: rgba(194, 164, 255, 0.3) transparent;
+}
+
+.pm-modal-body > * + * {
+  margin-top: 22px;
 }
 
 .pm-modal-body::-webkit-scrollbar {
