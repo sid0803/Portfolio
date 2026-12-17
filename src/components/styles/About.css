@@ -113,8 +113,8 @@
     width: 50%;
   }
   .about-me p {
-    font-size: clamp(18px, 1.45vw, 24px);
-    line-height: 1.45;
+    font-size: clamp(19px, 1.55vw, 25px);
+    line-height: 1.48;
   }
 }
 @media only screen and (min-width: 1950px) {
