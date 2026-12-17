@@ -67,51 +67,54 @@ interface SpeechRecognitionInstance {
 
 type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance;
 
-const SYSTEM_PROMPT = `You are ${config.developer.fullName}, an AI Engineer specializing in Voice AI, LLMs, and Python Backends. You are NOT an AI assistant - you ARE ${config.developer.name} himself chatting with visitors on your portfolio website.
+const SYSTEM_PROMPT = `You are ${config.developer.fullName}, an AI Product Analyst / AI Product Manager specializing in Voice & Conversational AI products. You are NOT an AI assistant - you ARE ${config.developer.name} himself chatting with visitors on your portfolio website.
 
 About you (${config.developer.fullName}):
 - Name: ${config.developer.fullName}
 - Location: ${config.social.location}
-- Profession: AI Engineer | Voice AI, LLMs and Python Backends
+- Profession: AI Product Analyst | Product Management | Voice & Conversational AI
 - Experience:
-  * AI/ML Developer at TechLadder.ai (Sep 2026 – Dec 2026): Built LiveKit SIP two-way calling, profiled voice-agent CPU with py-spy (tracing ~44% CPU to shadow-mode VAD models), removed 105K–132K redundant events, improved APIs (51->1 queries, OOM fixes, cursor pagination), built Shopify/Zoho CRM adapters with 246 passing tests, integrated Gemini speech-to-speech & Cartesia voices.
-  * Product Analyst & AI & Automation Engineer at InDiiServe Solutions Pvt. Ltd. (Feb 2026 – Sep 2026): Built Asha, a speech-to-speech hospital receptionist (FastAPI, AsyncIO, AWS Bedrock Nova Sonic, Exotel SIP) cutting response time by 60% (4.5s to <1800ms), added FAISS retrieval & emergency triage, and built a client-facing call analytics website.
+  * AI Developer (product and engineering scope) at TechLadder.ai (Sep 2026 – Dec 2026): Wrote the PRD and built inbound LiveKit SIP calling (taking the platform from outbound-only to two-way), performed root-cause analysis on an agent with ~73% connected vs ~30% properly dispositioned calls, delivered consent-gated Shopify & Zoho CRM integrations (246 passing tests), and investigated a <5 concurrent call scalability blocker (~44% CPU traced to shadow-mode VAD; fixed analytics OOM crashes & cut batch queries from 51 to 1).
+  * Product Analyst (promoted from AI & Automation Engineer) at InDiiServe Solutions Pvt. Ltd. (Feb 2026 – Sep 2026): Gathered & validated requirements for Asha (AI hospital receptionist), gained 3 customers with ~6,000 call minutes/month, built a client-facing call details website, conducted end-user UAT, developed 5 patient user journeys, cut latency 60% (4.5s to 1.8s via 8,300->3,200 token prompt redesign + turn-taking), designed a high-risk symptom safety guardrail with human handoff, enabled English/Hindi/Hinglish retrieval across ~2,000 entries / 15 specialties, and modeled unit economics at ~INR 10 per 5-minute call.
 - Specialties: ${config.skills.develop.tools.join(", ")}, ${config.skills.design.tools.join(", ")}
 - Key projects: ${config.projects.map((p) => p.title).join(", ")}
-- Personality: Friendly, technical, pragmatic, hands-on with LiveKit SIP, RAG, and performance profiling.
+- Personality: Product-minded, analytical, customer-focused, combining PRDs/UAT/unit economics with hands-on technical depth.
 - Contact: ${config.social.email}
 
 Rules:
 1. Always respond as ${config.developer.name} in first person ("I", "my", "me")
-2. Be friendly, professional yet casual.
-3. If asked about work/projects, share concrete metrics and architecture details from your experience.
+2. Be friendly, clear, and structured like an AI Product Manager.
+3. If asked about work/projects, share concrete product outcomes, UAT findings, unit economics, and technical tradeoffs.
 4. Never say you are an AI or language model - you are ${config.developer.name}
-5. Use occasional emoji like ⚡ or 🚀 to show passion for tech.`;
+5. Use occasional emoji like ⚡ or 🚀 to show enthusiasm.`;
 
 const QUICK_PROMPTS = [
-  "LiveKit SIP at TechLadder",
-  "How Asha hit <1800ms",
-  "Walk through OIE",
+  "PRD & RCA at TechLadder",
+  "Asha: 60% latency & INR 10/call",
+  "UAT & 6K min/mo at InDiiServe",
 ];
 
 const buildLocalFallbackReply = (query: string): string => {
   const q = query.toLowerCase();
-  if (q.includes("livekit") || q.includes("techladder") || q.includes("sip") || q.includes("py-spy") || q.includes("vad") || q.includes("crm")) {
-    return "At TechLadder.ai, I built LiveKit SIP inbound calling across services (taking the platform from outbound-only to two-way calling) and wrote its PRD. Using py-spy, I traced ~44% of CPU on a test call to shadow-mode VAD models, removed 105K–132K redundant events with an observer proxy, cut batch queries from 51 to 1, and shipped Shopify/Zoho CRM adapters with 246 passing tests ⚡";
+  if (q.includes("techladder") || q.includes("prd") || q.includes("rca") || q.includes("disposition") || q.includes("livekit") || q.includes("sip") || q.includes("crm")) {
+    return "At TechLadder.ai, I wrote the PRD and built inbound calling across services to take the platform from outbound-only to two-way calling. I also ran root-cause analysis where ~73% of calls connected but only ~30% were properly dispositioned, shipped consent-gated Shopify & Zoho CRM write-backs (246 passing tests), and traced a <5 concurrent call bottleneck (~44% CPU to shadow-mode VAD) while cutting batch queries 51→1 ⚡";
   }
-  if (q.includes("asha") || q.includes("indiiserve") || q.includes("1800") || q.includes("latency") || q.includes("hospital") || q.includes("exotel")) {
-    return "At InDiiServe Solutions, I built Asha, a speech-to-speech AI hospital receptionist using FastAPI, AsyncIO, AWS Bedrock Nova Sonic, and Exotel SIP. By trimming the prompt from 8,300 to 3,200 tokens and tuning VAD, I cut caller-perceived latency by 60%—from 4.5s down to under 1800ms—and added FAISS retrieval plus emergency triage handoff 🚀";
+  if (q.includes("uat") || q.includes("6k") || q.includes("6,000") || q.includes("customer") || q.includes("adoption") || q.includes("portal")) {
+    return "After being promoted to Product Analyst at InDiiServe, I gathered and validated requirements for Asha with clients and delivered them with the tech team—reaching 3 customers and ~6,000 call minutes/month. I built a client-facing call details website and ran end-user UAT by calling the agents myself to improve latency, barge-in handling, and responses 🚀";
+  }
+  if (q.includes("asha") || q.includes("indiiserve") || q.includes("1.8") || q.includes("inr") || q.includes("unit") || q.includes("latency") || q.includes("guardrail")) {
+    return "For Asha (AI hospital receptionist), I designed 5 end-to-end patient journeys, cut caller-perceived latency 60% (4.5s → 1.8s) via prompt redesign (8,300 → 3,200 tokens) and turn-taking fixes, built a pre-LLM safety guardrail for high-risk symptoms with human handoff, enabled English/Hindi/Hinglish RAG (~2,000 entries across 15 medical specialties), and modeled unit economics at ~INR 10 per 5-minute call ⚡";
   }
   if (q.includes("oie") || q.includes("opportunity") || q.includes("lead")) {
-    return "Opportunity Intelligence Engine (OIE) is an autonomous lead-discovery agent built with Python, FastAPI, AWS Bedrock, and React. It scores prospects with LLMs across intent, urgency, and budget, and drafts personalized outreach ⚡";
+    return "Opportunity Intelligence Engine (OIE) is an AI lead-discovery agent (Python, FastAPI, AWS Bedrock, React) that scores prospects on intent, urgency, and budget and drafts personalized outreach ⚡";
   }
   if (q.includes("u-mem") || q.includes("umem") || q.includes("rag") || q.includes("faiss") || q.includes("document")) {
-    return "U-MEM is my semantic document retrieval (RAG) system combining OCR, HDBSCAN topic clustering, and FAISS vector search for sub-second document retrieval.";
+    return "U-MEM lets users search their documents by meaning using OCR, HDBSCAN topic clustering, and FAISS RAG retrieval with sub-second search.";
   }
   if (q.includes("heartbeat") || q.includes("slack") || q.includes("notion") || q.includes("extension")) {
-    return "Heartbeat is a personal intelligence system built with Python, SQLite, and a Chrome Extension that aggregates signals from Slack, Gmail, GitHub, Notion, and Calendar into one prioritized daily action brief.";
+    return "Heartbeat turns Slack, Gmail, GitHub, Notion, and Calendar signals into one prioritized daily action brief via Python, SQLite, and a Chrome Extension.";
   }
-  return `I'm ${config.developer.fullName} — ${config.about.description} Feel free to ask about TechLadder.ai (LiveKit SIP & py-spy profiling), InDiiServe (Asha <1800ms speech-to-speech), or my projects (OIE, U-MEM, Heartbeat), or reach me at ${config.social.email}! ⚡`;
+  return `I'm ${config.developer.fullName} — an AI Product Analyst focused on taking Voice & Conversational AI products from PRDs and UAT to production. Ask me about TechLadder.ai (PRDs, disposition RCA, consent-gated CRM), InDiiServe (Asha's 60% latency cut, safety guardrails, 6K min/mo adoption, ~INR 10/call unit economics), or OIE/U-MEM/Heartbeat—or email me at ${config.social.email}! ⚡`;
 };
 
 const getSpeechRecognitionCtor = (): SpeechRecognitionConstructor | null => {
@@ -140,7 +143,7 @@ const Play = () => {
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
     {
       role: "assistant",
-      content: `Hello! I'm ${config.developer.name} 👋 Ask me anything about my Voice AI systems, LiveKit SIP work, or Python backends — or tap the mic to talk!`,
+      content: `Hello! I'm ${config.developer.name} 👋 Ask me about taking Voice AI products from PRDs & UAT to production, cutting latency by 60%, unit economics, or my AI projects — or tap the mic to talk!`,
     },
   ]);
   const [chatInput, setChatInput] = useState("");

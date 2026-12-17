@@ -7,37 +7,37 @@ interface TechItem {
   url: string;
 }
 
-// Sandipan's exact tech stack from resume (pyramid: 7 -> 5 -> 4 -> 2)
+// Sandipan's AI Product & Technical stack from resume (pyramid: 7 -> 5 -> 4 -> 2)
 const techStack: TechItem[][] = [
-  // Row 1 - 7 items (Backend & Project Stack)
+  // Row 1 - 7 items (Technical & Cloud)
   [
     { name: "Python", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg", url: "https://python.org" },
     { name: "FastAPI", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/fastapi/fastapi-original.svg", url: "https://fastapi.tiangolo.com" },
-    { name: "AsyncIO", icon: "/icons/asyncio.svg", url: "https://docs.python.org/3/library/asyncio.html" },
-    { name: "TypeScript", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg", url: "https://typescriptlang.org" },
-    { name: "MongoDB", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mongodb/mongodb-original.svg", url: "https://mongodb.com" },
-    { name: "SQLite", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/sqlite/sqlite-original.svg", url: "https://sqlite.org" },
+    { name: "PostgreSQL", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg", url: "https://postgresql.org" },
+    { name: "DynamoDB", icon: "/icons/dynamodb.svg", url: "https://aws.amazon.com/dynamodb/" },
+    { name: "AWS Bedrock", icon: "/icons/bedrock.svg", url: "https://aws.amazon.com/bedrock/" },
     { name: "React", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg", url: "https://react.dev" },
-  ],
-  // Row 2 - 5 items (Cloud & Tools)
-  [
-    { name: "AWS EC2", icon: "/icons/aws-ec2.svg", url: "https://aws.amazon.com/ec2/" },
-    { name: "AWS S3", icon: "/icons/aws-s3.svg", url: "https://aws.amazon.com/s3/" },
-    { name: "CloudWatch", icon: "/icons/cloudwatch.svg", url: "https://aws.amazon.com/cloudwatch/" },
     { name: "Git", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg", url: "https://git-scm.com" },
-    { name: "Pytest", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/pytest/pytest-original.svg", url: "https://docs.pytest.org" },
   ],
-  // Row 3 - 4 items (Voice AI & Profiling)
+  // Row 2 - 5 items (Voice Infra & Observability)
   [
     { name: "LiveKit", icon: "/icons/livekit.svg", url: "https://livekit.io" },
     { name: "SIP", icon: "/icons/sip.svg", url: "https://docs.livekit.io/sip/" },
-    { name: "Cartesia", icon: "/icons/cartesia.svg", url: "https://cartesia.ai" },
-    { name: "py-spy", icon: "/icons/pyspy.svg", url: "https://github.com/benfred/py-spy" },
+    { name: "Exotel", icon: "/icons/cartesia.svg", url: "https://exotel.com" },
+    { name: "AWS S3", icon: "/icons/aws-s3.svg", url: "https://aws.amazon.com/s3/" },
+    { name: "CloudWatch", icon: "/icons/cloudwatch.svg", url: "https://aws.amazon.com/cloudwatch/" },
   ],
-  // Row 4 - 2 items (AI/ML & Retrieval)
+  // Row 3 - 4 items (Integrations & AI Systems)
   [
-    { name: "AWS Bedrock", icon: "/icons/bedrock.svg", url: "https://aws.amazon.com/bedrock/" },
-    { name: "Gemini & FAISS", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/google/google-original.svg", url: "https://ai.google.dev" },
+    { name: "Shopify", icon: "/icons/shopify.svg", url: "https://shopify.com" },
+    { name: "Zoho CRM", icon: "/icons/zoho.svg", url: "https://www.zoho.com/crm/" },
+    { name: "RAG / FAISS", icon: "/icons/rag.svg", url: "https://faiss.ai" },
+    { name: "AI Guardrails", icon: "/icons/guardrails.svg", url: "https://aws.amazon.com/bedrock/guardrails/" },
+  ],
+  // Row 4 - 2 items (Product Craft)
+  [
+    { name: "PRDs & UAT", icon: "/icons/asyncio.svg", url: "https://www.productplan.com/glossary/product-requirements-document/" },
+    { name: "Unit Economics", icon: "/icons/pyspy.svg", url: "https://www.ycombinator.com/library" },
   ],
 ];
 
@@ -87,7 +87,7 @@ const TechStackNew = () => {
 
       {/* Content */}
       <div className="techstack-content">
-        <h2>Tech Stack</h2>
+        <h2>Product &amp; Tech Stack</h2>
 
         <div className="techstack-pyramid">
           {techStack.map((row, rowIndex) => (

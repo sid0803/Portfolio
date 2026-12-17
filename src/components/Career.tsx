@@ -15,6 +15,9 @@ const getExperienceStudy = (company: string, position: string): CaseStudy | null
   if (company.includes("TechLadder")) {
     return caseStudies["techladder-ai-ml-developer"];
   }
+  if (company.includes("InDiiServe") && position.includes("Product Analyst")) {
+    return caseStudies["indiiserve-product-analyst"];
+  }
   if (company.includes("InDiiServe") && position.includes("AI & Automation")) {
     return caseStudies["indiiserve-asha-voice"];
   }
@@ -102,7 +105,7 @@ const Career = () => {
                           fontFamily: "inherit",
                         }}
                       >
-                        Architecture & Metrics ↗
+                        Case Study & Metrics ↗
                       </button>
                     )}
                   </div>

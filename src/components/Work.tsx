@@ -141,7 +141,7 @@ const Work = () => {
                           fontFamily: "inherit",
                         }}
                       >
-                        Architecture ↗
+                        Case Study ↗
                       </button>
                     )}
                   </div>

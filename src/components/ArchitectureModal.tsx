@@ -60,7 +60,7 @@ const ArchitectureModal = ({ study, onClose }: ArchitectureModalProps) => {
 
         <div className="arch-modal-body">
           <div className="arch-section">
-            <h4>System Pipeline</h4>
+            <h4>Product &amp; System Flow</h4>
             <div className="arch-pipeline">
               {study.pipeline.map((step, index) => (
                 <div key={step} className="arch-pipeline-step-wrap">
@@ -119,7 +119,7 @@ const ArchitectureModal = ({ study, onClose }: ArchitectureModalProps) => {
           )}
 
           <div className="arch-section">
-            <h4>Engineering Highlights</h4>
+            <h4>Key Impact &amp; Highlights</h4>
             <ul className="arch-highlights">
               {study.highlights.map((item, idx) => (
                 <li key={idx}>{item}</li>
