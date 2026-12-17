@@ -2,7 +2,7 @@ export const config = {
     developer: {
         name: "Sandipan",
         fullName: "Sandipan Chakraborty",
-        title: "AI Product Analyst\nProduct Management & Voice AI",
+        title: "AI Product Analyst\nVoice AI, LLMs & 0→1 Products",
         description: "AI product professional taking production voice AI and LLM products from requirements gathering and PRDs to deployment."
     },
     social: {
@@ -12,7 +12,7 @@ export const config = {
     },
     about: {
         title: "About Me",
-        description: "AI product professional with about a year of experience taking production voice AI and LLM products from requirements gathering and PRDs to deployment. Reduced caller-perceived latency on a hospital AI agent by 60% (4.5s to 1.8s), designed human-in-the-loop escalation for medical emergencies, and built inbound calling to take a calling platform from outbound-only to two-way. Combines product analysis, root-cause investigation and unit economics with hands-on technical depth to work closely with engineering, clients and stakeholders."
+        description: "AI product professional with about a year of experience taking production voice AI and LLM products from requirements gathering and PRDs to deployment. Reduced caller-perceived latency on a hospital AI agent by 60% (4.5s to 1.8s), designed human-in-the-loop escalation for medical emergencies, and built inbound calling to take a calling platform from outbound-only to two-way. Pairs product analysis, root-cause investigation and unit economics with hands-on engineering depth (Python, FastAPI, AWS, LiveKit), so requirements are grounded in what can actually be built."
     },
     experiences: [
         {
