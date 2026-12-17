@@ -28,7 +28,7 @@ const Career = () => {
   const [activeStudy, setActiveStudy] = useState<CaseStudy | null>(null);
   const [activeTab, setActiveTab] = useState<ModalTab>("overview");
 
-  const openModal = (study: CaseStudy, tab: ModalTab) => {
+  const openStudy = (study: CaseStudy, tab: ModalTab = "overview") => {
     setActiveTab(tab);
     setActiveStudy(study);
   };
@@ -96,42 +96,23 @@ const Career = () => {
                       {exp.location ? ` • ${exp.location}` : ""}
                     </div>
                     {study && (
-                      <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-                        <button
-                          type="button"
-                          onClick={() => openModal(study, "overview")}
-                          data-cursor="disable"
-                          style={{
-                            fontSize: "12px",
-                            padding: "6px 12px",
-                            borderRadius: "6px",
-                            backgroundColor: "rgba(255, 255, 255, 0.05)",
-                            border: "1px solid rgba(255, 255, 255, 0.2)",
-                            color: "#eae5ec",
-                            cursor: "pointer",
-                            fontFamily: "inherit",
-                          }}
-                        >
-                          Case Study ↗
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => openModal(study, "prd")}
-                          data-cursor="disable"
-                          style={{
-                            fontSize: "12px",
-                            padding: "6px 12px",
-                            borderRadius: "6px",
-                            backgroundColor: "rgba(194, 164, 255, 0.16)",
-                            border: "1px solid rgba(194, 164, 255, 0.45)",
-                            color: "#ffffff",
-                            cursor: "pointer",
-                            fontFamily: "inherit",
-                          }}
-                        >
-                          PRD &amp; Metrics ↗
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => openStudy(study, "overview")}
+                        data-cursor="disable"
+                        style={{
+                          fontSize: "12px",
+                          padding: "6px 12px",
+                          borderRadius: "6px",
+                          backgroundColor: "rgba(194, 164, 255, 0.14)",
+                          border: "1px solid rgba(194, 164, 255, 0.4)",
+                          color: "#ffffff",
+                          cursor: "pointer",
+                          fontFamily: "inherit",
+                        }}
+                      >
+                        Read Case Study &amp; PRD ↗
+                      </button>
                     )}
                   </div>
                 </div>

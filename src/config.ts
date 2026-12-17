@@ -20,7 +20,7 @@ export const config = {
             company: "TechLadder.ai",
             period: "Sep 2026 – Dec 2026",
             location: "Remote",
-            description: "Owned PRD authoring, root-cause analysis, consent-gated CRM integrations, and concurrency scalability investigations.",
+            description: "PRD to production for two-way SIP calling, call disposition RCA, and consent-gated CRM sync.",
             responsibilities: [
                 "Wrote the PRD and built inbound calling across services, translating product requirements into a feature that takes the platform from outbound-only to two-way calling.",
                 "Performed root-cause analysis on a customer-facing AI agent where ~73% of calls connected but only ~30% were properly dispositioned, and implemented fixes.",
@@ -47,7 +47,7 @@ export const config = {
             company: "InDiiServe Solutions Pvt. Ltd.",
             period: "Feb 2026 – Jul 2026",
             location: "Kolkata, India",
-            description: "Designed patient user journeys, AI safety guardrails, multilingual retrieval, and unit economics for Asha.",
+            description: "Designed 5 patient journeys, cut latency 60% (4.5s → 1.8s), built pre-LLM safety guardrails, and modeled ~INR 10/call unit economics.",
             responsibilities: [
                 "Developed 5 end-to-end user journeys for patients: appointments, doctor availability, FAQs, report tracking and emergency escalation.",
                 "Cut caller-perceived response time 60%, from 4.5s to 1.8s, through prompt redesign (8,300 to 3,200 tokens) and turn-taking improvements.",
@@ -107,14 +107,14 @@ export const config = {
     skills: {
         develop: {
             title: "PRODUCT & ANALYSIS",
-            description: "Taking AI products from PRDs & UAT to adoption",
-            details: "Leading requirements gathering, PRDs, user journeys, UAT, root-cause call analysis, disposition tracking, and unit economics across engineering, clients, and stakeholders.",
+            description: "PRDs, UAT, root-cause analysis & unit economics",
+            details: "Requirements gathering, PRDs, user journeys, end-user UAT, call-data RCA, disposition tracking, and unit economics across engineering, clients, and stakeholders.",
             tools: ["Requirements Gathering", "PRDs", "Product Delivery", "User Journeys", "UAT", "Root-Cause Analysis", "Call-Data Analysis", "Disposition Tracking", "Unit Economics", "Technical Docs"]
         },
         design: {
             title: "AI PRODUCT & TECH",
             description: "Voice AI, guardrails, RAG & platform integrations",
-            details: "Designing human-in-the-loop safety guardrails, RAG retrieval, and latency optimizations backed by Python, FastAPI, PostgreSQL, DynamoDB, AWS, LiveKit SIP, and CRM integrations.",
+            details: "Voice AI guardrails, human-in-the-loop escalation, RAG, and latency optimization grounded in Python, FastAPI, PostgreSQL, DynamoDB, AWS, and LiveKit SIP.",
             tools: ["Agentic AI", "Voice Agents", "AI Guardrails", "Human-in-the-Loop", "RAG", "Prompt Engineering", "Python", "FastAPI", "PostgreSQL", "DynamoDB", "AWS Bedrock", "LiveKit", "SIP", "Shopify", "Zoho CRM", "Exotel"]
         }
     }
